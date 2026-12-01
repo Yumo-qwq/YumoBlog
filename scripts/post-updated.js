@@ -9,13 +9,19 @@ hexo.extend.filter.register('before_generate', async function() {
   const git = args => execFileSync('git', args, {
     cwd: this.base_dir,
     encoding: 'utf8',
-    timeout: 120000
+    timeout: 10000,
+    stdio: ['ignore', 'pipe', 'pipe']
   }).trim();
 
-  // A shallow checkout cannot tell when unchanged articles were last edited.
-  if (git(['rev-parse', '--is-shallow-repository']) === 'true') {
-    this.log.info('Fetching Git history for article update times');
-    git(['fetch', '--unshallow', 'origin']);
+  let hasHistory = false;
+  try {
+    // Partial history cannot provide reliable update times for every article.
+    hasHistory = git(['rev-parse', '--is-shallow-repository']) === 'false';
+  } catch {
+    // Source archives and machines without Git can still build the blog.
+  }
+  if (!hasHistory) {
+    this.log.warn('Complete Git history unavailable; using article publication dates for update times');
   }
 
   for (const post of this.model('Post').toArray()) {
@@ -24,7 +30,14 @@ hexo.extend.filter.register('before_generate', async function() {
 
     const file = path.relative(this.base_dir,
       path.join(this.source_dir, post.source)).split(path.sep).join('/');
-    const date = git(['log', '-1', '--follow', '--format=%cI', '--', file]);
+    let date = '';
+    if (hasHistory) {
+      try {
+        date = git(['log', '-1', '--follow', '--format=%cI', '--', file]);
+      } catch {
+        this.log.warn(`Git history unavailable for ${file}; using its publication date`);
+      }
+    }
     // Untracked articles use their publication date until the first commit.
     const updated = date
       ? Math.max(post.date.valueOf(), Date.parse(date))

@@ -100,6 +100,7 @@ ignore:
 # Extensions
 ## Plugins: https://hexo.io/plugins/
 ## Themes: https://hexo.io/themes/
+# Use the customized theme tracked in themes/fluid (not an npm theme).
 theme: fluid
 
 # Deployment
@@ -110,19 +111,27 @@ deploy:
   repo: git@github.com:Yumo-qwq/Yumo-blog.git
   branch: main
 
-math:
-  enable: true
-  specific: true
-  engine: katex
-  katex:
-    css: https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css
-    js: https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js
-    autoNumber: AMS
-
+# Keep the previous renderer's output conventions while using patched engines.
 markdown:
   render:
     html: true
+    xhtmlOut: true
     breaks: true
+    linkify: true
     typographer: true
+    langPrefix: ''
+    quotes: '“”‘’'
   plugins:
-    - "@traptitech/markdown-it-katex"
+    - markdown-it-emoji
+    - markdown-it-sub
+    - markdown-it-sup
+    - markdown-it-deflist
+    - markdown-it-abbr
+    - markdown-it-footnote
+    - markdown-it-ins
+    - markdown-it-mark
+    - name: '@traptitech/markdown-it-katex'
+      options:
+        trust: false
+        maxExpand: 1000
+    - name: './lib/markdown-compat.js'
