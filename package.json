@@ -15,7 +15,7 @@
     "@traptitech/markdown-it-katex": "^3.6.0",
     "hexo": "^8.1.2",
     "hexo-deployer-git": "^4.0.0",
-    "hexo-front-matter": "^4.2.1",
+    "hexo-front-matter": "^5.0.0",
     "hexo-generator-archive": "^2.0.0",
     "hexo-generator-category": "^2.0.0",
     "hexo-generator-index": "^4.0.0",
